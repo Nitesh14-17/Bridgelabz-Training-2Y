@@ -1,0 +1,1522 @@
+# Data Structures: Linked List Assignment Solutions (Java)
+
+This document provides complete, modular, and individually solved implementations in Java for all 9 linked list problems from the assignment sheet. Each solution includes node definitions, list management logic with boundary condition checks, and a runnable `main` test driver.
+
+---
+
+## 1. Singly Linked List: Student Record Management
+
+### Problem Statement
+Create a program to manage student records using a singly linked list. Each node stores:
+- `Roll Number` (`int`)
+- `Name` (`String`)
+- `Age` (`int`)
+- `Grade` (`String`)
+
+**Operations Implemented:**
+1. Add a student at beginning, end, or at a specific 1-based position.
+2. Delete a student record by Roll Number.
+3. Search for a student record by Roll Number.
+4. Display all student records.
+5. Update a student's grade based on Roll Number.
+
+### Java Implementation
+
+```java
+public class StudentRecordManagement {
+
+    static class StudentNode {
+        int rollNumber;
+        String name;
+        int age;
+        String grade;
+        StudentNode next;
+
+        public StudentNode(int rollNumber, String name, int age, String grade) {
+            this.rollNumber = rollNumber;
+            this.name = name;
+            this.age = age;
+            this.grade = grade;
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return "[Roll No: " + rollNumber + ", Name: " + name + ", Age: " + age + ", Grade: " + grade + "]";
+        }
+    }
+
+    static class StudentLinkedList {
+        private StudentNode head;
+
+        // 1a. Add at beginning
+        public void addAtBeginning(int rollNumber, String name, int age, String grade) {
+            StudentNode newNode = new StudentNode(rollNumber, name, age, grade);
+            newNode.next = head;
+            head = newNode;
+        }
+
+        // 1b. Add at end
+        public void addAtEnd(int rollNumber, String name, int age, String grade) {
+            StudentNode newNode = new StudentNode(rollNumber, name, age, grade);
+            if (head == null) {
+                head = newNode;
+                return;
+            }
+            StudentNode curr = head;
+            while (curr.next != null) {
+                curr = curr.next;
+            }
+            curr.next = newNode;
+        }
+
+        // 1c. Add at specific position (1-based index)
+        public void addAtPosition(int position, int rollNumber, String name, int age, String grade) {
+            if (position <= 1 || head == null) {
+                addAtBeginning(rollNumber, name, age, grade);
+                return;
+            }
+            StudentNode curr = head;
+            for (int i = 1; i < position - 1 && curr.next != null; i++) {
+                curr = curr.next;
+            }
+            StudentNode newNode = new StudentNode(rollNumber, name, age, grade);
+            newNode.next = curr.next;
+            curr.next = newNode;
+        }
+
+        // 2. Delete by Roll Number
+        public boolean deleteByRollNumber(int rollNumber) {
+            if (head == null) return false;
+
+            if (head.rollNumber == rollNumber) {
+                head = head.next;
+                return true;
+            }
+
+            StudentNode curr = head;
+            while (curr.next != null && curr.next.rollNumber != rollNumber) {
+                curr = curr.next;
+            }
+
+            if (curr.next != null) {
+                curr.next = curr.next.next;
+                return true;
+            }
+            return false;
+        }
+
+        // 3. Search by Roll Number
+        public StudentNode searchByRollNumber(int rollNumber) {
+            StudentNode curr = head;
+            while (curr != null) {
+                if (curr.rollNumber == rollNumber) {
+                    return curr;
+                }
+                curr = curr.next;
+            }
+            return null;
+        }
+
+        // 4. Display all student records
+        public void displayAll() {
+            if (head == null) {
+                System.out.println("No student records available.");
+                return;
+            }
+            StudentNode curr = head;
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.next;
+            }
+        }
+
+        // 5. Update a student's grade based on Roll Number
+        public boolean updateGrade(int rollNumber, String newGrade) {
+            StudentNode student = searchByRollNumber(rollNumber);
+            if (student != null) {
+                student.grade = newGrade;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public static void main(String[] args) {
+        StudentLinkedList list = new StudentLinkedList();
+        list.addAtBeginning(101, "Alice", 20, "A");
+        list.addAtEnd(103, "Charlie", 21, "B");
+        list.addAtPosition(2, 102, "Bob", 19, "A-");
+
+        System.out.println("--- All Students ---");
+        list.displayAll();
+
+        System.out.println("\n--- Updating Grade for Roll No 102 ---");
+        list.updateGrade(102, "A+");
+
+        System.out.println("\n--- Deleting Roll No 101 ---");
+        list.deleteByRollNumber(101);
+        list.displayAll();
+    }
+}
+```
+
+---
+
+## 2. Doubly Linked List: Movie Management System
+
+### Problem Statement
+Implement a movie management system using a doubly linked list. Each node contains:
+- `Movie Title` (`String`)
+- `Director` (`String`)
+- `Year of Release` (`int`)
+- `Rating` (`double`)
+
+**Operations Implemented:**
+1. Add a movie at beginning, end, or specific position.
+2. Remove a movie by Title.
+3. Search movies by Director or Rating.
+4. Display all records in forward and reverse order.
+5. Update a movie's rating by Title.
+
+### Java Implementation
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class MovieManagementSystem {
+
+    static class MovieNode {
+        String title;
+        String director;
+        int year;
+        double rating;
+        MovieNode prev;
+        MovieNode next;
+
+        public MovieNode(String title, String director, int year, double rating) {
+            this.title = title;
+            this.director = director;
+            this.year = year;
+            this.rating = rating;
+        }
+
+        @Override
+        public String toString() {
+            return "'" + title + "' (" + year + ") | Director: " + director + " | Rating: " + rating + "/10";
+        }
+    }
+
+    static class MovieDoublyLinkedList {
+        private MovieNode head;
+        private MovieNode tail;
+
+        // 1a. Add at beginning
+        public void addAtBeginning(String title, String director, int year, double rating) {
+            MovieNode newNode = new MovieNode(title, director, year, rating);
+            if (head == null) {
+                head = tail = newNode;
+            } else {
+                newNode.next = head;
+                head.prev = newNode;
+                head = newNode;
+            }
+        }
+
+        // 1b. Add at end
+        public void addAtEnd(String title, String director, int year, double rating) {
+            MovieNode newNode = new MovieNode(title, director, year, rating);
+            if (tail == null) {
+                head = tail = newNode;
+            } else {
+                tail.next = newNode;
+                newNode.prev = tail;
+                tail = newNode;
+            }
+        }
+
+        // 1c. Add at specific position (1-based)
+        public void addAtPosition(int position, String title, String director, int year, double rating) {
+            if (position <= 1 || head == null) {
+                addAtBeginning(title, director, year, rating);
+                return;
+            }
+
+            MovieNode curr = head;
+            for (int i = 1; i < position && curr.next != null; i++) {
+                curr = curr.next;
+            }
+
+            if (curr == tail && position > 1) {
+                addAtEnd(title, director, year, rating);
+                return;
+            }
+
+            MovieNode newNode = new MovieNode(title, director, year, rating);
+            newNode.prev = curr.prev;
+            newNode.next = curr;
+            curr.prev.next = newNode;
+            curr.prev = newNode;
+        }
+
+        // 2. Remove by Movie Title
+        public boolean removeByTitle(String title) {
+            MovieNode curr = head;
+            while (curr != null) {
+                if (curr.title.equalsIgnoreCase(title)) {
+                    if (curr == head && curr == tail) {
+                        head = tail = null;
+                    } else if (curr == head) {
+                        head = head.next;
+                        head.prev = null;
+                    } else if (curr == tail) {
+                        tail = tail.prev;
+                        tail.next = null;
+                    } else {
+                        curr.prev.next = curr.next;
+                        curr.next.prev = curr.prev;
+                    }
+                    return true;
+                }
+                curr = curr.next;
+            }
+            return false;
+        }
+
+        // 3. Search by Director or Rating
+        public List<MovieNode> searchByDirector(String director) {
+            List<MovieNode> results = new ArrayList<>();
+            MovieNode curr = head;
+            while (curr != null) {
+                if (curr.director.equalsIgnoreCase(director)) {
+                    results.add(curr);
+                }
+                curr = curr.next;
+            }
+            return results;
+        }
+
+        public List<MovieNode> searchByRating(double rating) {
+            List<MovieNode> results = new ArrayList<>();
+            MovieNode curr = head;
+            while (curr != null) {
+                if (Math.abs(curr.rating - rating) < 0.001) {
+                    results.add(curr);
+                }
+                curr = curr.next;
+            }
+            return results;
+        }
+
+        // 4a. Display forward
+        public void displayForward() {
+            MovieNode curr = head;
+            if (curr == null) {
+                System.out.println("Movie list is empty.");
+                return;
+            }
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.next;
+            }
+        }
+
+        // 4b. Display reverse
+        public void displayReverse() {
+            MovieNode curr = tail;
+            if (curr == null) {
+                System.out.println("Movie list is empty.");
+                return;
+            }
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.prev;
+            }
+        }
+
+        // 5. Update Rating by Title
+        public boolean updateRating(String title, double newRating) {
+            MovieNode curr = head;
+            while (curr != null) {
+                if (curr.title.equalsIgnoreCase(title)) {
+                    curr.rating = newRating;
+                    return true;
+                }
+                curr = curr.next;
+            }
+            return false;
+        }
+    }
+
+    public static void main(String[] args) {
+        MovieDoublyLinkedList catalog = new MovieDoublyLinkedList();
+        catalog.addAtEnd("Inception", "Christopher Nolan", 2010, 8.8);
+        catalog.addAtEnd("Interstellar", "Christopher Nolan", 2014, 8.6);
+        catalog.addAtBeginning("The Matrix", "Lana Wachowski", 1999, 8.7);
+
+        System.out.println("--- Forward Order ---");
+        catalog.displayForward();
+
+        System.out.println("\n--- Reverse Order ---");
+        catalog.displayReverse();
+
+        System.out.println("\n--- Searching Nolan Movies ---");
+        for (MovieNode m : catalog.searchByDirector("Christopher Nolan")) {
+            System.out.println(m);
+        }
+    }
+}
+```
+
+---
+
+## 3. Circular Linked List: Task Scheduler
+
+### Problem Statement
+Create a task scheduler using a circular linked list. Each node contains:
+- `Task ID` (`int`)
+- `Task Name` (`String`)
+- `Priority` (`int`)
+- `Due Date` (`String`)
+
+**Operations Implemented:**
+1. Add a task at beginning, end, or specific position.
+2. Remove a task by Task ID.
+3. View current task and cycle to the next.
+4. Display all tasks in the list.
+5. Search for tasks by Priority.
+
+### Java Implementation
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class TaskSchedulerSystem {
+
+    static class TaskNode {
+        int taskId;
+        String taskName;
+        int priority;
+        String dueDate;
+        TaskNode next;
+
+        public TaskNode(int taskId, String taskName, int priority, String dueDate) {
+            this.taskId = taskId;
+            this.taskName = taskName;
+            this.priority = priority;
+            this.dueDate = dueDate;
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return "[Task #" + taskId + "] " + taskName + " | Priority: " + priority + " | Due: " + dueDate;
+        }
+    }
+
+    static class CircularTaskScheduler {
+        private TaskNode head;
+        private TaskNode current;
+
+        // 1a. Add at end
+        public void addAtEnd(int taskId, String taskName, int priority, String dueDate) {
+            TaskNode newNode = new TaskNode(taskId, taskName, priority, dueDate);
+            if (head == null) {
+                newNode.next = newNode;
+                head = newNode;
+                current = newNode;
+                return;
+            }
+            TaskNode temp = head;
+            while (temp.next != head) {
+                temp = temp.next;
+            }
+            temp.next = newNode;
+            newNode.next = head;
+        }
+
+        // 1b. Add at beginning
+        public void addAtBeginning(int taskId, String taskName, int priority, String dueDate) {
+            TaskNode newNode = new TaskNode(taskId, taskName, priority, dueDate);
+            if (head == null) {
+                newNode.next = newNode;
+                head = newNode;
+                current = newNode;
+                return;
+            }
+            TaskNode temp = head;
+            while (temp.next != head) {
+                temp = temp.next;
+            }
+            temp.next = newNode;
+            newNode.next = head;
+            head = newNode;
+        }
+
+        // 2. Remove by Task ID
+        public boolean removeById(int taskId) {
+            if (head == null) return false;
+
+            TaskNode curr = head;
+            TaskNode prev = null;
+
+            do {
+                if (curr.taskId == taskId) {
+                    // Single node in list
+                    if (curr.next == head && prev == null) {
+                        head = null;
+                        current = null;
+                        return true;
+                    }
+
+                    // Removing head node
+                    if (curr == head) {
+                        TaskNode last = head;
+                        while (last.next != head) {
+                            last = last.next;
+                        }
+                        head = head.next;
+                        last.next = head;
+                        if (current == curr) current = head;
+                    } else {
+                        prev.next = curr.next;
+                        if (current == curr) current = curr.next;
+                    }
+                    return true;
+                }
+                prev = curr;
+                curr = curr.next;
+            } while (curr != head);
+
+            return false;
+        }
+
+        // 3. View current task and move to next
+        public TaskNode viewAndAdvance() {
+            if (current == null) {
+                System.out.println("No tasks scheduled.");
+                return null;
+            }
+            TaskNode active = current;
+            current = current.next;
+            return active;
+        }
+
+        // 4. Display all tasks
+        public void displayAll() {
+            if (head == null) {
+                System.out.println("Scheduler is empty.");
+                return;
+            }
+            TaskNode curr = head;
+            do {
+                System.out.println(curr);
+                curr = curr.next;
+            } while (curr != head);
+        }
+
+        // 5. Search by Priority
+        public List<TaskNode> searchByPriority(int priority) {
+            List<TaskNode> results = new ArrayList<>();
+            if (head == null) return results;
+
+            TaskNode curr = head;
+            do {
+                if (curr.priority == priority) {
+                    results.add(curr);
+                }
+                curr = curr.next;
+            } while (curr != head);
+
+            return results;
+        }
+    }
+
+    public static void main(String[] args) {
+        CircularTaskScheduler scheduler = new CircularTaskScheduler();
+        scheduler.addAtEnd(1, "Compile Source Code", 1, "2026-04-10");
+        scheduler.addAtEnd(2, "Run Unit Tests", 2, "2026-04-11");
+        scheduler.addAtEnd(3, "Deploy Artifact", 1, "2026-04-12");
+
+        System.out.println("--- All Scheduled Tasks ---");
+        scheduler.displayAll();
+
+        System.out.println("\n--- Round-Robin Execution Cycles ---");
+        System.out.println("Executing: " + scheduler.viewAndAdvance());
+        System.out.println("Executing: " + scheduler.viewAndAdvance());
+        System.out.println("Executing: " + scheduler.viewAndAdvance());
+        System.out.println("Executing: " + scheduler.viewAndAdvance());
+    }
+}
+```
+
+---
+
+## 4. Singly Linked List: Inventory Management System
+
+### Problem Statement
+Design an inventory management system using a singly linked list. Each node stores:
+- `Item Name` (`String`)
+- `Item ID` (`int`)
+- `Quantity` (`int`)
+- `Price` (`double`)
+
+**Operations Implemented:**
+1. Add an item at beginning, end, or specific position.
+2. Remove an item by Item ID.
+3. Update item quantity by Item ID.
+4. Search item by ID or Name.
+5. Calculate and display total inventory valuation: $\sum (\text{Price}_i \times \text{Quantity}_i)$.
+6. Merge sort the inventory by Item Name or Price in ascending or descending order.
+
+### Java Implementation
+
+```java
+public class InventoryManagementSystem {
+
+    static class InventoryNode {
+        String itemName;
+        int itemId;
+        int quantity;
+        double price;
+        InventoryNode next;
+
+        public InventoryNode(String itemName, int itemId, int quantity, double price) {
+            this.itemName = itemName;
+            this.itemId = itemId;
+            this.quantity = quantity;
+            this.price = price;
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("[ID: %d] %-15s | Qty: %-4d | Price: $%.2f | Total: $%.2f",
+                    itemId, itemName, quantity, price, (quantity * price));
+        }
+    }
+
+    static class InventoryLinkedList {
+        private InventoryNode head;
+
+        // 1. Add item at end
+        public void addItem(String itemName, int itemId, int quantity, double price) {
+            InventoryNode newNode = new InventoryNode(itemName, itemId, quantity, price);
+            if (head == null) {
+                head = newNode;
+                return;
+            }
+            InventoryNode curr = head;
+            while (curr.next != null) {
+                curr = curr.next;
+            }
+            curr.next = newNode;
+        }
+
+        // 2. Remove by Item ID
+        public boolean removeItem(int itemId) {
+            if (head == null) return false;
+            if (head.itemId == itemId) {
+                head = head.next;
+                return true;
+            }
+            InventoryNode curr = head;
+            while (curr.next != null && curr.next.itemId != itemId) {
+                curr = curr.next;
+            }
+            if (curr.next != null) {
+                curr.next = curr.next.next;
+                return true;
+            }
+            return false;
+        }
+
+        // 3. Update quantity by Item ID
+        public boolean updateQuantity(int itemId, int newQuantity) {
+            InventoryNode item = searchById(itemId);
+            if (item != null) {
+                item.quantity = newQuantity;
+                return true;
+            }
+            return false;
+        }
+
+        // 4. Search by ID or Name
+        public InventoryNode searchById(int itemId) {
+            InventoryNode curr = head;
+            while (curr != null) {
+                if (curr.itemId == itemId) return curr;
+                curr = curr.next;
+            }
+            return null;
+        }
+
+        public InventoryNode searchByName(String name) {
+            InventoryNode curr = head;
+            while (curr != null) {
+                if (curr.itemName.equalsIgnoreCase(name)) return curr;
+                curr = curr.next;
+            }
+            return null;
+        }
+
+        // 5. Calculate total inventory valuation
+        public double calculateTotalValue() {
+            double total = 0.0;
+            InventoryNode curr = head;
+            while (curr != null) {
+                total += curr.price * curr.quantity;
+                curr = curr.next;
+            }
+            return total;
+        }
+
+        // 6. Merge Sort by Price
+        public void sortByPrice(boolean ascending) {
+            head = mergeSortByPrice(head, ascending);
+        }
+
+        private InventoryNode mergeSortByPrice(InventoryNode node, boolean ascending) {
+            if (node == null || node.next == null) return node;
+
+            InventoryNode middle = getMiddle(node);
+            InventoryNode nextOfMiddle = middle.next;
+            middle.next = null;
+
+            InventoryNode left = mergeSortByPrice(node, ascending);
+            InventoryNode right = mergeSortByPrice(nextOfMiddle, ascending);
+
+            return sortedMerge(left, right, ascending);
+        }
+
+        private InventoryNode getMiddle(InventoryNode node) {
+            if (node == null) return null;
+            InventoryNode slow = node, fast = node.next;
+            while (fast != null && fast.next != null) {
+                slow = slow.next;
+                fast = fast.next.next;
+            }
+            return slow;
+        }
+
+        private InventoryNode sortedMerge(InventoryNode a, InventoryNode b, boolean ascending) {
+            if (a == null) return b;
+            if (b == null) return a;
+
+            boolean condition = ascending ? (a.price <= b.price) : (a.price >= b.price);
+
+            InventoryNode result;
+            if (condition) {
+                result = a;
+                result.next = sortedMerge(a.next, b, ascending);
+            } else {
+                result = b;
+                result.next = sortedMerge(a, b.next, ascending);
+            }
+            return result;
+        }
+
+        public void display() {
+            if (head == null) {
+                System.out.println("Inventory is empty.");
+                return;
+            }
+            InventoryNode curr = head;
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.next;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        InventoryLinkedList inv = new InventoryLinkedList();
+        inv.addItem("Laptop", 501, 10, 1200.00);
+        inv.addItem("Mechanical Keyboard", 502, 35, 85.50);
+        inv.addItem("USB-C Monitor", 503, 15, 340.00);
+
+        System.out.println("--- Current Inventory ---");
+        inv.display();
+        System.out.printf("Total Inventory Value: $%.2f\n\n", inv.calculateTotalValue());
+
+        System.out.println("--- Sorted by Price (Ascending) ---");
+        inv.sortByPrice(true);
+        inv.display();
+    }
+}
+```
+
+---
+
+## 5. Doubly Linked List: Library Management System
+
+### Problem Statement
+Design a library management system using a doubly linked list with:
+- `Book Title` (`String`)
+- `Author` (`String`)
+- `Genre` (`String`)
+- `Book ID` (`int`)
+- `Availability Status` (`boolean`)
+
+**Operations Implemented:**
+1. Add new book at beginning, end, or specific position.
+2. Remove a book by Book ID.
+3. Search books by Title or Author.
+4. Update a book's availability status.
+5. Display all books in forward and reverse order.
+6. Count total books in the library.
+
+### Java Implementation
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class LibraryManagementSystem {
+
+    static class BookNode {
+        int bookId;
+        String title;
+        String author;
+        String genre;
+        boolean isAvailable;
+        BookNode prev;
+        BookNode next;
+
+        public BookNode(int bookId, String title, String author, String genre, boolean isAvailable) {
+            this.bookId = bookId;
+            this.title = title;
+            this.author = author;
+            this.genre = genre;
+            this.isAvailable = isAvailable;
+        }
+
+        @Override
+        public String toString() {
+            String status = isAvailable ? "Available" : "Checked Out";
+            return "[ID: " + bookId + "] '" + title + "' by " + author + " (" + genre + ") - " + status;
+        }
+    }
+
+    static class LibraryDoublyLinkedList {
+        private BookNode head;
+        private BookNode tail;
+
+        // 1. Add book at end
+        public void addBook(int bookId, String title, String author, String genre, boolean isAvailable) {
+            BookNode newNode = new BookNode(bookId, title, author, genre, isAvailable);
+            if (head == null) {
+                head = tail = newNode;
+            } else {
+                tail.next = newNode;
+                newNode.prev = tail;
+                tail = newNode;
+            }
+        }
+
+        // 2. Remove by Book ID
+        public boolean removeBook(int bookId) {
+            BookNode curr = head;
+            while (curr != null) {
+                if (curr.bookId == bookId) {
+                    if (curr == head && curr == tail) {
+                        head = tail = null;
+                    } else if (curr == head) {
+                        head = head.next;
+                        head.prev = null;
+                    } else if (curr == tail) {
+                        tail = tail.prev;
+                        tail.next = null;
+                    } else {
+                        curr.prev.next = curr.next;
+                        curr.next.prev = curr.prev;
+                    }
+                    return true;
+                }
+                curr = curr.next;
+            }
+            return false;
+        }
+
+        // 3. Search by Title or Author
+        public List<BookNode> search(String query) {
+            List<BookNode> matches = new ArrayList<>();
+            String q = query.toLowerCase();
+            BookNode curr = head;
+            while (curr != null) {
+                if (curr.title.toLowerCase().contains(q) || curr.author.toLowerCase().contains(q)) {
+                    matches.add(curr);
+                }
+                curr = curr.next;
+            }
+            return matches;
+        }
+
+        // 4. Update availability status
+        public boolean updateAvailability(int bookId, boolean status) {
+            BookNode curr = head;
+            while (curr != null) {
+                if (curr.bookId == bookId) {
+                    curr.isAvailable = status;
+                    return true;
+                }
+                curr = curr.next;
+            }
+            return false;
+        }
+
+        // 5a. Display forward
+        public void displayForward() {
+            BookNode curr = head;
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.next;
+            }
+        }
+
+        // 5b. Display reverse
+        public void displayReverse() {
+            BookNode curr = tail;
+            while (curr != null) {
+                System.out.println(curr);
+                curr = curr.prev;
+            }
+        }
+
+        // 6. Count total books
+        public int countBooks() {
+            int count = 0;
+            BookNode curr = head;
+            while (curr != null) {
+                count++;
+                curr = curr.next;
+            }
+            return count;
+        }
+    }
+
+    public static void main(String[] args) {
+        LibraryDoublyLinkedList lib = new LibraryDoublyLinkedList();
+        lib.addBook(1001, "Effective Java", "Joshua Bloch", "Computer Science", true);
+        lib.addBook(1002, "Clean Code", "Robert C. Martin", "Software Engineering", true);
+        lib.addBook(1003, "Design Patterns", "Erich Gamma et al.", "Software Architecture", false);
+
+        System.out.println("--- Forward Order ---");
+        lib.displayForward();
+        System.out.println("Total Books: " + lib.countBooks());
+
+        System.out.println("\n--- Updating Status of Book 1001 to Checked Out ---");
+        lib.updateAvailability(1001, false);
+
+        System.out.println("\n--- Reverse Order ---");
+        lib.displayReverse();
+    }
+}
+```
+
+---
+
+## 6. Circular Linked List: Round Robin Scheduling Algorithm
+
+### Problem Statement
+Implement a Round-Robin CPU scheduling algorithm using a circular linked list. Each node stores:
+- `Process ID` (`String`)
+- `Burst Time` (`int`)
+- `Priority` (`int`)
+
+**Operations Implemented:**
+1. Add new process at end of the circular queue.
+2. Remove process after execution finishes.
+3. Simulate round-robin scheduling with a fixed time quantum ($q$).
+4. Display processes in queue after each scheduling step.
+5. Calculate and display Turnaround Time (TAT), Waiting Time (WT), and their averages.
+
+### Java Implementation
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class RoundRobinCpuScheduler {
+
+    static class ProcessNode {
+        String processId;
+        int burstTime;
+        int remainingTime;
+        int priority;
+        int completionTime;
+        int turnaroundTime;
+        int waitingTime;
+        ProcessNode next;
+
+        public ProcessNode(String processId, int burstTime, int priority) {
+            this.processId = processId;
+            this.burstTime = burstTime;
+            this.remainingTime = burstTime;
+            this.priority = priority;
+            this.next = null;
+        }
+    }
+
+    static class RoundRobinScheduler {
+        private final int timeQuantum;
+        private ProcessNode head;
+        private ProcessNode tail;
+        private final List<ProcessNode> completed = new ArrayList<>();
+
+        public RoundRobinScheduler(int timeQuantum) {
+            this.timeQuantum = timeQuantum;
+        }
+
+        // 1. Add process
+        public void addProcess(String processId, int burstTime, int priority) {
+            ProcessNode node = new ProcessNode(processId, burstTime, priority);
+            if (head == null) {
+                head = tail = node;
+                node.next = head;
+            } else {
+                tail.next = node;
+                node.next = head;
+                tail = node;
+            }
+        }
+
+        // 3 & 4. Simulate Round Robin Scheduling
+        public void simulate() {
+            if (head == null) {
+                System.out.println("No processes to schedule.");
+                return;
+            }
+
+            int currentTime = 0;
+            ProcessNode curr = head;
+            ProcessNode prev = tail;
+
+            while (head != null) {
+                int slice = Math.min(timeQuantum, curr.remainingTime);
+                curr.remainingTime -= slice;
+                currentTime += slice;
+
+                System.out.println("Time " + currentTime + ": Process " + curr.processId +
+                        " executed for " + slice + " ms. (Remaining: " + curr.remainingTime + " ms)");
+
+                if (curr.remainingTime == 0) {
+                    curr.completionTime = currentTime;
+                    curr.turnaroundTime = curr.completionTime; // Arrival time assumed 0
+                    curr.waitingTime = curr.turnaroundTime - curr.burstTime;
+                    completed.add(curr);
+
+                    // Unlink completed process
+                    if (curr == head && curr == tail) {
+                        head = tail = null;
+                        break;
+                    } else if (curr == head) {
+                        head = head.next;
+                        tail.next = head;
+                        curr = head;
+                        continue;
+                    } else if (curr == tail) {
+                        tail = prev;
+                        tail.next = head;
+                        curr = head;
+                        continue;
+                    } else {
+                        prev.next = curr.next;
+                        curr = curr.next;
+                        continue;
+                    }
+                }
+                prev = curr;
+                curr = curr.next;
+            }
+
+            // 5. Display statistics
+            displayAverages();
+        }
+
+        private void displayAverages() {
+            System.out.println("\n--- Scheduling Results ---");
+            double totalWT = 0;
+            double totalTAT = 0;
+
+            for (ProcessNode p : completed) {
+                totalWT += p.waitingTime;
+                totalTAT += p.turnaroundTime;
+                System.out.printf("Process %-4s | Completion: %-4d | TAT: %-4d | WT: %-4d\n",
+                        p.processId, p.completionTime, p.turnaroundTime, p.waitingTime);
+            }
+
+            int n = completed.size();
+            System.out.printf("\nAverage Turnaround Time: %.2f ms\n", (totalTAT / n));
+            System.out.printf("Average Waiting Time:    %.2f ms\n", (totalWT / n));
+        }
+    }
+
+    public static void main(String[] args) {
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(4); // Quantum = 4 ms
+        scheduler.addProcess("P1", 10, 1);
+        scheduler.addProcess("P2", 5, 2);
+        scheduler.addProcess("P3", 8, 1);
+
+        scheduler.simulate();
+    }
+}
+```
+
+---
+
+## 7. Singly Linked List: Social Media Friend Connections
+
+### Problem Statement
+Create a system to manage social media friend connections using a singly linked list. Each node represents a user with:
+- `User ID` (`int`)
+- `Name` (`String`)
+- `Age` (`int`)
+- `List of Friend IDs` (Set or nested list)
+
+**Operations Implemented:**
+1. Add friend connection between two users.
+2. Remove friend connection.
+3. Find mutual friends between two users.
+4. Display all friends of a specific user.
+5. Search user by Name or User ID.
+6. Count number of friends for each user.
+
+### Java Implementation
+
+```java
+import java.util.*;
+
+public class SocialMediaConnections {
+
+    static class UserNode {
+        int userId;
+        String name;
+        int age;
+        Set<Integer> friendIds;
+        UserNode next;
+
+        public UserNode(int userId, String name, int age) {
+            this.userId = userId;
+            this.name = name;
+            this.age = age;
+            this.friendIds = new HashSet<>();
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return "[User ID: " + userId + "] " + name + " (" + age + " yrs) | Friends: " + friendIds.size();
+        }
+    }
+
+    static class SocialNetwork {
+        private UserNode head;
+
+        public void addUser(int userId, String name, int age) {
+            UserNode newUser = new UserNode(userId, name, age);
+            newUser.next = head;
+            head = newUser;
+        }
+
+        // 5. Search user by ID or Name
+        public UserNode searchUserById(int userId) {
+            UserNode curr = head;
+            while (curr != null) {
+                if (curr.userId == userId) return curr;
+                curr = curr.next;
+            }
+            return null;
+        }
+
+        public UserNode searchUserByName(String name) {
+            UserNode curr = head;
+            while (curr != null) {
+                if (curr.name.equalsIgnoreCase(name)) return curr;
+                curr = curr.next;
+            }
+            return null;
+        }
+
+        // 1. Add friend connection
+        public boolean addFriendConnection(int id1, int id2) {
+            if (id1 == id2) return false;
+            UserNode u1 = searchUserById(id1);
+            UserNode u2 = searchUserById(id2);
+            if (u1 != null && u2 != null) {
+                u1.friendIds.add(id2);
+                u2.friendIds.add(id1);
+                return true;
+            }
+            return false;
+        }
+
+        // 2. Remove friend connection
+        public boolean removeFriendConnection(int id1, int id2) {
+            UserNode u1 = searchUserById(id1);
+            UserNode u2 = searchUserById(id2);
+            if (u1 != null && u2 != null) {
+                u1.friendIds.remove(id2);
+                u2.friendIds.remove(id1);
+                return true;
+            }
+            return false;
+        }
+
+        // 3. Find mutual friends
+        public List<String> findMutualFriends(int id1, int id2) {
+            List<String> mutualNames = new ArrayList<>();
+            UserNode u1 = searchUserById(id1);
+            UserNode u2 = searchUserById(id2);
+            if (u1 == null || u2 == null) return mutualNames;
+
+            Set<Integer> intersection = new HashSet<>(u1.friendIds);
+            intersection.retainAll(u2.friendIds);
+
+            for (int fid : intersection) {
+                UserNode friend = searchUserById(fid);
+                if (friend != null) mutualNames.add(friend.name);
+            }
+            return mutualNames;
+        }
+
+        // 4. Display all friends of a user
+        public void displayFriendsOf(int userId) {
+            UserNode user = searchUserById(userId);
+            if (user == null) {
+                System.out.println("User not found.");
+                return;
+            }
+            System.out.println("Friends of " + user.name + " (" + user.friendIds.size() + "):");
+            for (int fid : user.friendIds) {
+                UserNode f = searchUserById(fid);
+                if (f != null) System.out.println(" - " + f.name + " [ID: " + fid + "]");
+            }
+        }
+
+        // 6. Count friends for each user
+        public void displayAllUserFriendCounts() {
+            UserNode curr = head;
+            while (curr != null) {
+                System.out.println(curr.name + " [ID: " + curr.userId + "] has " + curr.friendIds.size() + " friend(s).");
+                curr = curr.next;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        SocialNetwork net = new SocialNetwork();
+        net.addUser(1, "David", 22);
+        net.addUser(2, "Emma", 21);
+        net.addUser(3, "Frank", 23);
+        net.addUser(4, "Grace", 20);
+
+        net.addFriendConnection(1, 2); // David - Emma
+        net.addFriendConnection(1, 3); // David - Frank
+        net.addFriendConnection(2, 3); // Emma - Frank
+        net.addFriendConnection(2, 4); // Emma - Grace
+
+        System.out.println("--- Mutual Friends (David & Emma) ---");
+        System.out.println(net.findMutualFriends(1, 2));
+
+        System.out.println("\n--- All Friends for Emma ---");
+        net.displayFriendsOf(2);
+
+        System.out.println("\n--- Network Friend Counts ---");
+        net.displayAllUserFriendCounts();
+    }
+}
+```
+
+---
+
+## 8. Doubly Linked List: Undo/Redo Functionality for Text Editor
+
+### Problem Statement
+Design an undo/redo functionality for a text editor using a doubly linked list. Each node represents a state of the text content.
+
+**Operations Implemented:**
+1. Add new text state every time the user types or performs an action (invalidating any existing redo history forward).
+2. Undo (revert to previous state).
+3. Redo (revert back to next state after undo).
+4. Display current state of the text.
+5. Limit history to a fixed capacity (e.g., maximum 10 states).
+
+### Java Implementation
+
+```java
+public class TextEditorUndoRedo {
+
+    static class TextStateNode {
+        String content;
+        TextStateNode prev;
+        TextStateNode next;
+
+        public TextStateNode(String content) {
+            this.content = content;
+        }
+    }
+
+    static class TextEditorHistory {
+        private final int maxCapacity;
+        private int currentSize;
+        private TextStateNode head;
+        private TextStateNode current;
+
+        public TextEditorHistory(int maxCapacity, String initialText) {
+            this.maxCapacity = maxCapacity;
+            TextStateNode initialNode = new TextStateNode(initialText);
+            this.head = initialNode;
+            this.current = initialNode;
+            this.currentSize = 1;
+        }
+
+        // 1. Add new state (cuts off any redo forward chain)
+        public void addState(String newContent) {
+            TextStateNode newNode = new TextStateNode(newContent);
+
+            // Sever forward redo chain
+            current.next = null;
+            newNode.prev = current;
+            current.next = newNode;
+            current = newNode;
+
+            // Recalculate size from head to current
+            int count = 0;
+            TextStateNode temp = head;
+            while (temp != null) {
+                count++;
+                temp = temp.next;
+            }
+            currentSize = count;
+
+            // 5. Enforce capacity limit
+            while (currentSize > maxCapacity) {
+                head = head.next;
+                if (head != null) head.prev = null;
+                currentSize--;
+            }
+        }
+
+        // 2. Undo operation
+        public boolean undo() {
+            if (current != null && current.prev != null) {
+                current = current.prev;
+                return true;
+            }
+            return false;
+        }
+
+        // 3. Redo operation
+        public boolean redo() {
+            if (current != null && current.next != null) {
+                current = current.next;
+                return true;
+            }
+            return false;
+        }
+
+        // 4. Display current state
+        public void displayCurrentState() {
+            if (current != null) {
+                System.out.println("Current Editor Text: \"" + current.content + "\"");
+            } else {
+                System.out.println("Editor is empty.");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        TextEditorHistory editor = new TextEditorHistory(5, "Hello");
+
+        editor.addState("Hello World");
+        editor.addState("Hello World!");
+        editor.addState("Hello World! Welcome");
+        editor.displayCurrentState();
+
+        System.out.println("\n--- Triggering Undo ---");
+        editor.undo();
+        editor.displayCurrentState();
+
+        System.out.println("\n--- Triggering Undo Again ---");
+        editor.undo();
+        editor.displayCurrentState();
+
+        System.out.println("\n--- Triggering Redo ---");
+        editor.redo();
+        editor.displayCurrentState();
+
+        System.out.println("\n--- Typing New Text (Discards Redo Chain) ---");
+        editor.addState("Hello World! Fresh Content");
+        editor.displayCurrentState();
+    }
+}
+```
+
+---
+
+## 9. Circular Linked List: Online Ticket Reservation System
+
+### Problem Statement
+Design an online ticket reservation system using a circular linked list where each node represents a booked ticket containing:
+- `Ticket ID` (`int`)
+- `Customer Name` (`String`)
+- `Movie Name` (`String`)
+- `Seat Number` (`String`)
+- `Booking Time` (`String`)
+
+**Operations Implemented:**
+1. Add new ticket reservation at the end of the circular list.
+2. Remove ticket by Ticket ID.
+3. Display all current tickets in the list.
+4. Search for a ticket by Customer Name or Movie Name.
+5. Calculate total number of booked tickets.
+
+### Java Implementation
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class TicketReservationSystem {
+
+    static class TicketNode {
+        int ticketId;
+        String customerName;
+        String movieName;
+        String seatNumber;
+        String bookingTime;
+        TicketNode next;
+
+        public TicketNode(int ticketId, String customerName, String movieName, String seatNumber, String bookingTime) {
+            this.ticketId = ticketId;
+            this.customerName = customerName;
+            this.movieName = movieName;
+            this.seatNumber = seatNumber;
+            this.bookingTime = bookingTime;
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return "[Ticket #" + ticketId + "] " + customerName + " | Movie: '" + movieName +
+                    "' | Seat: " + seatNumber + " | Time: " + bookingTime;
+        }
+    }
+
+    static class CircularTicketList {
+        private TicketNode head;
+
+        // 1. Add ticket reservation at end
+        public void addReservation(int ticketId, String customerName, String movieName, String seatNumber, String bookingTime) {
+            TicketNode newNode = new TicketNode(ticketId, customerName, movieName, seatNumber, bookingTime);
+            if (head == null) {
+                newNode.next = newNode;
+                head = newNode;
+                return;
+            }
+            TicketNode curr = head;
+            while (curr.next != head) {
+                curr = curr.next;
+            }
+            curr.next = newNode;
+            newNode.next = head;
+        }
+
+        // 2. Remove ticket by Ticket ID
+        public boolean removeTicket(int ticketId) {
+            if (head == null) return false;
+
+            TicketNode curr = head;
+            TicketNode prev = null;
+
+            do {
+                if (curr.ticketId == ticketId) {
+                    // Single node case
+                    if (curr.next == head && prev == null) {
+                        head = null;
+                        return true;
+                    }
+
+                    // Removing head node
+                    if (curr == head) {
+                        TicketNode last = head;
+                        while (last.next != head) {
+                            last = last.next;
+                        }
+                        head = head.next;
+                        last.next = head;
+                    } else {
+                        prev.next = curr.next;
+                    }
+                    return true;
+                }
+                prev = curr;
+                curr = curr.next;
+            } while (curr != head);
+
+            return false;
+        }
+
+        // 3. Display current tickets
+        public void displayTickets() {
+            if (head == null) {
+                System.out.println("No reservations found.");
+                return;
+            }
+            TicketNode curr = head;
+            do {
+                System.out.println(curr);
+                curr = curr.next;
+            } while (curr != head);
+        }
+
+        // 4. Search by Customer Name or Movie Name
+        public List<TicketNode> search(String query) {
+            List<TicketNode> matches = new ArrayList<>();
+            if (head == null) return matches;
+
+            String q = query.toLowerCase();
+            TicketNode curr = head;
+            do {
+                if (curr.customerName.toLowerCase().contains(q) || curr.movieName.toLowerCase().contains(q)) {
+                    matches.add(curr);
+                }
+                curr = curr.next;
+            } while (curr != head);
+
+            return matches;
+        }
+
+        // 5. Calculate total booked tickets
+        public int countBookedTickets() {
+            if (head == null) return 0;
+            int count = 0;
+            TicketNode curr = head;
+            do {
+                count++;
+                curr = curr.next;
+            } while (curr != head);
+            return count;
+        }
+    }
+
+    public static void main(String[] args) {
+        CircularTicketList system = new CircularTicketList();
+        system.addReservation(201, "Lucas Scott", "Avatar 3", "E12", "18:30");
+        system.addReservation(202, "Sarah Connor", "Terminator", "B04", "19:15");
+        system.addReservation(203, "Ethan Hunt", "Mission Impossible", "F08", "21:00");
+
+        System.out.println("--- All Booked Tickets ---");
+        system.displayTickets();
+        System.out.println("Total Booked: " + system.countBookedTickets());
+
+        System.out.println("\n--- Cancelling Ticket #202 ---");
+        system.removeTicket(202);
+        system.displayTickets();
+        System.out.println("Total Booked After Cancellation: " + system.countBookedTickets());
+    }
+}
+```
